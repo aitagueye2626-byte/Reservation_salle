@@ -385,7 +385,7 @@ img {
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 12px 30px rgba(44, 16, 32, 0.26);
-    margin-bottom: 1.25rem;
+    margin-bottom: 0;
 }
 
 .hero-search input,

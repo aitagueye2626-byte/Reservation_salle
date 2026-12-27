@@ -34,18 +34,6 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
             </select>
             <button type="submit" class="btn btn-primary">Rechercher</button>
         </form>
-
-        <div class="hero-actions">
-            <?php if ($user !== null): ?>
-                <a href="/reservations/create" class="btn btn-amber">Réserver une salle</a>
-                <a href="<?= $isAdmin ? '/admin' : '/reservations' ?>" class="btn btn-glass">
-                    <?= $isAdmin ? 'Ouvrir l’Administration' : 'Voir mes réservations' ?>
-                </a>
-            <?php else: ?>
-                <a href="/register" class="btn btn-amber">Créer un compte pour réserver</a>
-                <a href="/login" class="btn btn-login">Se connecter</a>
-            <?php endif; ?>
-        </div>
     </div>
 </section>
 
