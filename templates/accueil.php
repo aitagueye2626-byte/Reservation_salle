@@ -1,12 +1,16 @@
 <?php
 /** @var \App\Model\Salle[] $sallesVedettes */
 /** @var \App\Model\Reservation[] $prochainesReservations */
+/** @var array{id:int,nom:string,email:string,role:string}|null $user */
+/** @var bool $isAdmin */
 /** @var array{totalSalles:int,sallesActives:int,capaciteTotale:int,reservationsConfirmees:int} $stats */
 use App\View\SallePresentation;
 use App\View\View;
 
 $sallesVedettes ??= [];
 $prochainesReservations ??= [];
+$user ??= null;
+$isAdmin ??= false;
 $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 'reservationsConfirmees' => 0];
 ?>
 
@@ -14,10 +18,10 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
     <img class="hero-bg" src="/assets/images/hero-campus.jpg" alt="Espaces modernes du campus">
     <div class="hero-overlay"></div>
     <div class="hero-content">
-        <span class="hero-pill">Plateforme de gestion d’espaces · Temps réel</span>
+        <span class="hero-pill">CampusSpace · Réservation intelligente</span>
         <h1>Trouvez et réservez la salle idéale en quelques secondes.</h1>
         <p class="hero-subtitle">
-            Amphithéâtres, salles de cours, laboratoires, salles informatiques et espaces de réunion avec contrôle automatique des disponibilités.
+            Consultez librement les amphithéâtres, salles de cours, laboratoires et salles de réunion disponibles. Connectez-vous pour réserver un créneau et recevoir votre confirmation par e-mail.
         </p>
 
         <form class="hero-search" method="get" action="/salles">
@@ -32,8 +36,15 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
         </form>
 
         <div class="hero-actions">
-            <a href="/reservations/create" class="btn btn-primary">Réserver une salle</a>
-            <a href="/salles" class="btn btn-glass">Explorer le catalogue</a>
+            <?php if ($user !== null): ?>
+                <a href="/reservations/create" class="btn btn-amber">Réserver une salle</a>
+                <a href="<?= $isAdmin ? '/admin' : '/reservations' ?>" class="btn btn-glass">
+                    <?= $isAdmin ? 'Ouvrir l’Administration' : 'Voir mes réservations' ?>
+                </a>
+            <?php else: ?>
+                <a href="/register" class="btn btn-amber">Créer un compte pour réserver</a>
+                <a href="/login" class="btn btn-glass">Se connecter</a>
+            <?php endif; ?>
         </div>
     </div>
 </section>
@@ -55,9 +66,17 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
         <span class="stat-hint">vérifiées sans chevauchement</span>
     </div>
     <div class="stat-card stat-card-accent">
-        <span class="stat-label">Accès rapide</span>
-        <strong class="stat-value">4h max</strong>
-        <span class="stat-hint"><a href="/salles/create">+ Ajouter un nouvel espace →</a></span>
+        <span class="stat-label">Confirmation</span>
+        <strong class="stat-value">E-mail</strong>
+        <span class="stat-hint">
+            <?php if ($isAdmin): ?>
+                <a href="/admin">Accéder au panneau Admin →</a>
+            <?php elseif ($user !== null): ?>
+                <a href="/reservations">Consulter mes réservations →</a>
+            <?php else: ?>
+                <a href="/register">Créer un compte →</a>
+            <?php endif; ?>
+        </span>
     </div>
 </section>
 
@@ -72,9 +91,11 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
 
     <?php if (empty($sallesVedettes)): ?>
         <div class="empty-state">
-            <h3>Aucune salle enregistrée pour le moment</h3>
-            <p>Commencez par ajouter votre première salle pour ouvrir les réservations.</p>
-            <a href="/salles/create" class="btn btn-primary">+ Ajouter une salle</a>
+            <h3>Aucune salle disponible pour le moment</h3>
+            <p>Les espaces disponibles apparaîtront ici dès leur ajout par un administrateur.</p>
+            <?php if ($isAdmin): ?>
+                <a href="/salles/create" class="btn btn-primary">+ Ajouter une salle</a>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <div class="rooms-grid">
@@ -105,7 +126,11 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
                         <div class="room-footer">
                             <a href="/salles/<?= (int) $salle->id ?>" class="btn btn-outline btn-sm">Détails</a>
                             <?php if ($salle->active): ?>
-                                <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary btn-sm">Réserver</a>
+                                <?php if ($user !== null): ?>
+                                    <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary btn-sm">Réserver</a>
+                                <?php else: ?>
+                                    <a href="/login?redirect=<?= urlencode('/reservations/create?salle_id=' . (int) $salle->id) ?>" class="btn btn-primary btn-sm">Se connecter</a>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -115,44 +140,46 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
     <?php endif; ?>
 </section>
 
-<section class="home-section">
-    <div class="section-head">
-        <div>
-            <span class="section-eyebrow">Planning en direct</span>
-            <h2>Dernières réservations confirmées</h2>
+<?php if ($user !== null): ?>
+    <section class="home-section">
+        <div class="section-head">
+            <div>
+                <span class="section-eyebrow"><?= $isAdmin ? 'Supervision globale' : 'Votre planning personnel' ?></span>
+                <h2><?= $isAdmin ? 'Dernières réservations confirmées' : 'Mes réservations confirmées' ?></h2>
+            </div>
+            <a href="<?= $isAdmin ? '/admin' : '/reservations' ?>" class="link-arrow">Tout voir →</a>
         </div>
-        <a href="/reservations" class="link-arrow">Tout le planning →</a>
-    </div>
 
-    <?php if (empty($prochainesReservations)): ?>
-        <div class="empty-state">
-            <h3>Aucune réservation planifiée</h3>
-            <p>Toutes les salles sont libres. Réservez votre premier créneau dès maintenant.</p>
-            <a href="/reservations/create" class="btn btn-primary">+ Nouvelle réservation</a>
-        </div>
-    <?php else: ?>
-        <div class="booking-list">
-            <?php foreach ($prochainesReservations as $reservation): ?>
-                <article class="booking-row">
-                    <img class="booking-thumb" src="<?= View::e(SallePresentation::image($reservation->salle->type ?? null)) ?>" alt="<?= View::e($reservation->salle->nom ?? 'Salle') ?>" loading="lazy">
-                    <div class="booking-info">
-                        <div class="booking-top">
-                            <a href="/reservations/<?= (int) $reservation->id ?>" class="booking-title">
-                                <?= View::e($reservation->salle->nom ?? 'Salle') ?>
-                            </a>
-                            <span class="status-pill status-active">Confirmée</span>
+        <?php if (empty($prochainesReservations)): ?>
+            <div class="empty-state">
+                <h3>Aucune réservation confirmée</h3>
+                <p>Réservez un créneau sur l’une de nos salles disponibles pour le voir apparaître ici.</p>
+                <a href="/reservations/create" class="btn btn-primary">+ Nouvelle réservation</a>
+            </div>
+        <?php else: ?>
+            <div class="booking-list">
+                <?php foreach ($prochainesReservations as $reservation): ?>
+                    <article class="booking-row">
+                        <img class="booking-thumb" src="<?= View::e(SallePresentation::image($reservation->salle->type ?? null)) ?>" alt="<?= View::e($reservation->salle->nom ?? 'Salle') ?>" loading="lazy">
+                        <div class="booking-info">
+                            <div class="booking-top">
+                                <a href="/reservations/<?= (int) $reservation->id ?>" class="booking-title">
+                                    <?= View::e($reservation->salle->nom ?? 'Salle') ?>
+                                </a>
+                                <span class="status-pill status-active">Confirmée</span>
+                            </div>
+                            <p class="booking-sub">
+                                <strong><?= View::e($reservation->responsable) ?></strong> · <?= View::e($reservation->motif) ?>
+                            </p>
                         </div>
-                        <p class="booking-sub">
-                            <strong><?= View::e($reservation->responsable) ?></strong> · <?= View::e($reservation->motif) ?>
-                        </p>
-                    </div>
-                    <div class="booking-time">
-                        <strong><?= $reservation->date_debut->format('d/m/Y') ?></strong>
-                        <span><?= $reservation->date_debut->format('H:i') ?> – <?= $reservation->date_fin->format('H:i') ?> (<?= SallePresentation::formatDuree($reservation->date_debut, $reservation->date_fin) ?>)</span>
-                    </div>
-                    <a href="/reservations/<?= (int) $reservation->id ?>" class="btn btn-outline btn-sm">Voir</a>
-                </article>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-</section>
+                        <div class="booking-time">
+                            <strong><?= $reservation->date_debut->format('d/m/Y') ?></strong>
+                            <span><?= $reservation->date_debut->format('H:i') ?> – <?= $reservation->date_fin->format('H:i') ?> (<?= SallePresentation::formatDuree($reservation->date_debut, $reservation->date_fin) ?>)</span>
+                        </div>
+                        <a href="/reservations/<?= (int) $reservation->id ?>" class="btn btn-outline btn-sm">Voir</a>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>

@@ -7,6 +7,10 @@ $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $isHome = $uriPath === '/';
 $isSalles = str_starts_with($uriPath, '/salles');
 $isReservations = str_starts_with($uriPath, '/reservations');
+$isAdminPage = str_starts_with($uriPath, '/admin');
+
+$sessionUser = !empty($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
+$isAdmin = $sessionUser !== null && ($sessionUser['role'] ?? '') === 'admin';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -46,8 +50,25 @@ $isReservations = str_starts_with($uriPath, '/reservations');
             <nav class="site-nav" aria-label="Navigation principale">
                 <a href="/" class="nav-link <?= $isHome ? 'active' : '' ?>">Accueil</a>
                 <a href="/salles" class="nav-link <?= $isSalles ? 'active' : '' ?>">Salles</a>
-                <a href="/reservations" class="nav-link <?= $isReservations ? 'active' : '' ?>">Réservations</a>
-                <a href="/reservations/create" class="btn btn-primary btn-sm nav-cta">+ Réserver</a>
+
+                <?php if ($sessionUser !== null): ?>
+                    <a href="/reservations" class="nav-link <?= $isReservations ? 'active' : '' ?>">
+                        <?= $isAdmin ? 'Réservations' : 'Mes réservations' ?>
+                    </a>
+                    <?php if ($isAdmin): ?>
+                        <a href="/admin" class="nav-link nav-admin <?= $isAdminPage ? 'active' : '' ?>">Administration</a>
+                    <?php endif; ?>
+                    <a href="/reservations/create" class="btn btn-primary btn-sm nav-cta">+ Réserver</a>
+                    <span class="user-chip" title="<?= View::e($sessionUser['email']) ?>">
+                        <?= View::e($sessionUser['nom']) ?>
+                    </span>
+                    <form class="inline-form" method="post" action="/logout">
+                        <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+                    </form>
+                <?php else: ?>
+                    <a href="/login" class="btn btn-outline btn-sm nav-cta">Connexion</a>
+                    <a href="/register" class="btn btn-primary btn-sm">S’inscrire</a>
+                <?php endif; ?>
             </nav>
         </div>
     </header>
@@ -62,6 +83,14 @@ $isReservations = str_starts_with($uriPath, '/reservations');
                 <?php unset($_SESSION['succes']); ?>
             <?php endif; ?>
 
+            <?php if (!empty($_SESSION['alerte'])): ?>
+                <div class="alert alert-warning" role="alert">
+                    <span class="alert-icon" aria-hidden="true">!</span>
+                    <span><?= View::e($_SESSION['alerte']) ?></span>
+                </div>
+                <?php unset($_SESSION['alerte']); ?>
+            <?php endif; ?>
+
             <?= $content ?>
         </div>
     </main>
@@ -69,12 +98,19 @@ $isReservations = str_starts_with($uriPath, '/reservations');
     <footer class="site-footer">
         <div class="container footer-inner">
             <div class="footer-brand">
-                <strong>CampusSpace</strong> — Gestion &amp; réservation des salles universitaires.
+                <strong>CampusSpace</strong> — Plateforme de réservation de salles universitaires.
             </div>
             <div class="footer-links">
-                <a href="/salles">Catalogue des salles</a>
-                <a href="/reservations">Planning des réservations</a>
-                <a href="/reservations/create">Nouvelle réservation</a>
+                <a href="/salles">Salles disponibles</a>
+                <?php if ($sessionUser !== null): ?>
+                    <a href="/reservations"><?= $isAdmin ? 'Réservations' : 'Mes réservations' ?></a>
+                    <?php if ($isAdmin): ?>
+                        <a href="/admin">Administration</a>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <a href="/login">Connexion</a>
+                    <a href="/register">Créer un compte</a>
+                <?php endif; ?>
             </div>
         </div>
     </footer>

@@ -2,11 +2,15 @@
 /** @var \App\Model\Reservation[] $reservations */
 /** @var \App\Model\Salle[] $salles */
 /** @var int|null $salleId */
+/** @var bool $isAdmin */
+/** @var array{id:int,nom:string,email:string,role:string}|null $user */
 /** @var array{statut:string,q:string} $filtres */
 /** @var array{total:int,confirmees:int,annulees:int} $stats */
 use App\View\SallePresentation;
 use App\View\View;
 
+$isAdmin ??= false;
+$user ??= null;
 $filtres ??= ['statut' => '', 'q' => ''];
 $stats ??= ['total' => count($reservations), 'confirmees' => 0, 'annulees' => 0];
 $hasFilters = $salleId !== null || $filtres['statut'] !== '' || $filtres['q'] !== '';
@@ -14,11 +18,18 @@ $hasFilters = $salleId !== null || $filtres['statut'] !== '' || $filtres['q'] !=
 
 <div class="page-header">
     <div>
-        <span class="section-eyebrow">Planning</span>
-        <h1>Gestion des réservations</h1>
-        <p class="page-subtitle">Consultez les créneaux réservés, filtrez par salle ou gérez les annulations.</p>
+        <span class="section-eyebrow"><?= $isAdmin ? 'Planning global' : 'Mon espace personnel' ?></span>
+        <h1><?= $isAdmin ? 'Toutes les réservations' : 'Mes réservations' ?></h1>
+        <p class="page-subtitle">
+            <?= $isAdmin
+                ? 'Consultez l’ensemble des réservations de la plateforme ou accédez au panneau Administration.'
+                : 'Retrouvez ici toutes vos réservations liées à ' . View::e($user['email'] ?? '') . '.' ?>
+        </p>
     </div>
     <div class="page-header-actions">
+        <?php if ($isAdmin): ?>
+            <a href="/admin" class="btn btn-outline">Panneau Admin</a>
+        <?php endif; ?>
         <a href="/reservations/create<?= $salleId ? '?salle_id=' . (int) $salleId : '' ?>" class="btn btn-primary">+ Nouvelle réservation</a>
     </div>
 </div>

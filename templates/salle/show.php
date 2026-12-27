@@ -1,10 +1,14 @@
 <?php
 /** @var \App\Model\Salle $salle */
 /** @var \App\Model\Reservation[] $reservations */
+/** @var array{id:int,nom:string,email:string,role:string}|null $user */
+/** @var bool $isAdmin */
 use App\View\SallePresentation;
 use App\View\View;
 
 $reservations ??= [];
+$user ??= null;
+$isAdmin ??= false;
 ?>
 
 <nav class="breadcrumb" aria-label="Fil d’Ariane">
@@ -43,8 +47,8 @@ $reservations ??= [];
                 <strong><?= View::e($salle->batiment) ?></strong>
             </div>
             <div class="spec-box">
-                <span class="spec-label">Réservations</span>
-                <strong><?= count($reservations) ?> enregistrée(s)</strong>
+                <span class="spec-label">Créneaux réservés</span>
+                <strong><?= count(array_filter($reservations, static fn ($r) => $r->statut === 'confirmée')) ?> actif(s)</strong>
             </div>
         </div>
 
@@ -59,9 +63,15 @@ $reservations ??= [];
 
         <div class="detail-actions">
             <?php if ($salle->active): ?>
-                <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary">Réserver cette salle</a>
+                <?php if ($user !== null): ?>
+                    <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary">Réserver cette salle</a>
+                <?php else: ?>
+                    <a href="/login?redirect=<?= urlencode('/reservations/create?salle_id=' . (int) $salle->id) ?>" class="btn btn-primary">Se connecter pour réserver</a>
+                <?php endif; ?>
             <?php endif; ?>
-            <a href="/salles/<?= (int) $salle->id ?>/edit" class="btn btn-outline">Modifier</a>
+            <?php if ($isAdmin): ?>
+                <a href="/salles/<?= (int) $salle->id ?>/edit" class="btn btn-outline">Modifier</a>
+            <?php endif; ?>
             <a href="/salles" class="btn btn-ghost">← Retour</a>
         </div>
     </div>
@@ -70,39 +80,46 @@ $reservations ??= [];
 <section class="home-section">
     <div class="section-head">
         <div>
-            <span class="section-eyebrow">Occupation de l’espace</span>
-            <h2>Réservations de <?= View::e($salle->nom) ?></h2>
+            <span class="section-eyebrow">Disponibilités</span>
+            <h2>Créneaux déjà occupés sur <?= View::e($salle->nom) ?></h2>
         </div>
-        <?php if ($salle->active): ?>
-            <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary btn-sm">+ Nouveau créneau</a>
-        <?php endif; ?>
     </div>
 
-    <?php if (empty($reservations)): ?>
+    <?php
+    $actives = array_values(array_filter($reservations, static fn ($r) => $r->statut === 'confirmée'));
+    $listeAffichee = $isAdmin ? $reservations : $actives;
+    ?>
+
+    <?php if (empty($listeAffichee)): ?>
         <div class="empty-state">
-            <h3>Aucune réservation enregistrée pour cette salle</h3>
-            <p>Cet espace est libre — vous pouvez réserver un créneau dès maintenant.</p>
+            <h3>Aucun créneau occupé pour cette salle</h3>
+            <p>Cet espace est entièrement disponible. <?= $user === null ? 'Connectez-vous pour réserver un créneau.' : 'Réservez votre créneau dès maintenant.' ?></p>
         </div>
     <?php else: ?>
         <div class="booking-list">
-            <?php foreach ($reservations as $reservation): ?>
+            <?php foreach ($listeAffichee as $reservation): ?>
                 <article class="booking-row">
                     <div class="booking-info">
                         <div class="booking-top">
-                            <a href="/reservations/<?= (int) $reservation->id ?>" class="booking-title">
-                                <?= View::e($reservation->responsable) ?>
-                            </a>
+                            <span class="booking-title">
+                                <?php if ($isAdmin || ($user !== null && mb_strtolower((string) $reservation->email) === mb_strtolower((string) $user['email']))): ?>
+                                    <a href="/reservations/<?= (int) $reservation->id ?>"><?= View::e($reservation->responsable) ?></a>
+                                <?php else: ?>
+                                    Créneau occupé
+                                <?php endif; ?>
+                            </span>
                             <span class="status-pill <?= $reservation->statut === 'confirmée' ? 'status-active' : 'status-cancelled' ?>">
                                 <?= View::e($reservation->statut) ?>
                             </span>
                         </div>
-                        <p class="booking-sub"><?= View::e($reservation->motif) ?> · <?= View::e($reservation->email) ?></p>
+                        <?php if ($isAdmin || ($user !== null && mb_strtolower((string) $reservation->email) === mb_strtolower((string) $user['email']))): ?>
+                            <p class="booking-sub"><?= View::e($reservation->motif) ?></p>
+                        <?php endif; ?>
                     </div>
                     <div class="booking-time">
                         <strong><?= $reservation->date_debut->format('d/m/Y') ?></strong>
                         <span><?= $reservation->date_debut->format('H:i') ?> – <?= $reservation->date_fin->format('H:i') ?> (<?= SallePresentation::formatDuree($reservation->date_debut, $reservation->date_fin) ?>)</span>
                     </div>
-                    <a href="/reservations/<?= (int) $reservation->id ?>" class="btn btn-outline btn-sm">Détails</a>
                 </article>
             <?php endforeach; ?>
         </div>

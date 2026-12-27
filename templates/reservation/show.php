@@ -1,18 +1,40 @@
 <?php
 /** @var \App\Model\Reservation $reservation */
+/** @var array{sent:bool,mode:string,detail:string,to:string,subject:string,html:string}|null $emailStatus */
+/** @var bool $isAdmin */
 use App\View\SallePresentation;
 use App\View\View;
 
 $salle = $reservation->salle;
+$emailStatus ??= null;
+$isAdmin ??= false;
 ?>
 
 <nav class="breadcrumb" aria-label="Fil d’Ariane">
     <a href="/">Accueil</a>
     <span>/</span>
-    <a href="/reservations">Réservations</a>
+    <a href="/reservations"><?= $isAdmin ? 'Réservations' : 'Mes réservations' ?></a>
     <span>/</span>
     <span>Réservation #<?= (int) $reservation->id ?></span>
 </nav>
+
+<?php if ($emailStatus !== null): ?>
+    <div class="email-status-card card <?= $emailStatus['sent'] ? 'email-sent' : 'email-preview' ?>">
+        <div class="email-status-head">
+            <strong><?= $emailStatus['sent'] ? '✉️ E-mail de confirmation envoyé' : '✉️ Aperçu de l’e-mail de confirmation' ?></strong>
+            <span class="status-pill <?= $emailStatus['sent'] ? 'status-active' : 'status-admin' ?>">
+                <?= $emailStatus['sent'] ? 'Envoyé (' . View::e($emailStatus['mode']) . ')' : 'Mode aperçu' ?>
+            </span>
+        </div>
+        <p class="email-status-detail"><?= View::e($emailStatus['detail']) ?></p>
+        <?php if (!$emailStatus['sent']): ?>
+            <details class="email-preview-details">
+                <summary>Afficher l’e-mail généré pour <?= View::e($emailStatus['to']) ?> — « <?= View::e($emailStatus['subject']) ?> »</summary>
+                <div class="email-preview-frame"><?= $emailStatus['html'] ?></div>
+            </details>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
 
 <section class="detail-hero">
     <div class="detail-media">
@@ -58,7 +80,7 @@ $salle = $reservation->salle;
                     <button type="submit" class="btn btn-danger">Annuler la réservation</button>
                 </form>
             <?php endif; ?>
-            <a href="/reservations" class="btn btn-ghost">← Retour au planning</a>
+            <a href="<?= $isAdmin ? '/admin' : '/reservations' ?>" class="btn btn-ghost">← Retour</a>
         </div>
     </div>
 </section>

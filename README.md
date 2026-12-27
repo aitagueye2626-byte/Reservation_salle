@@ -1,25 +1,72 @@
-# Réservation de salles universitaires
+# CampusSpace — Application de Réservation de Salles Universitaires
 
-Application PHP orientée objet (sans framework complet, avec des composants
-Composer) permettant de gérer les salles et leurs réservations.
+Application web fullstack en **PHP 8 orienté objet** (sans framework complet, assemblée avec Composer, FastRoute, Eloquent ORM, PHP-DI, Respect\Validation et PHPUnit) permettant de consulter, réserver et administrer les salles d’un campus.
 
-## Présentation du projet
+🌐 **Déploiement en ligne (Render) :** [https://reservation-salle-2.onrender.com/](https://reservation-salle-2.onrender.com/)
 
-L'objectif de ce projet est de développer une application permettant de
-gérer des salles et leurs réservations.
+---
 
-L'application permet de :
+## Présentation & Fonctionnalités par rôle
 
-- consulter les salles ;
-- afficher le détail d'une salle ;
-- ajouter une salle ;
-- modifier une salle ;
-- activer ou désactiver une salle ;
-- consulter les réservations ;
-- filtrer les réservations par salle ;
-- afficher une réservation ;
-- créer une réservation ;
-- annuler une réservation.
+L’application repose sur une séparation claire entre **3 niveaux d’accès** et une interface moderne en thème **Indigo Royal & Ambre** avec photos dédiées pour chaque type d’espace (amphithéâtre, salle de cours, salle informatique, laboratoire, salle de réunion).
+
+### 1. Visiteur (non connecté)
+- Consulter la page d’accueil, les statistiques du campus et toutes les **salles disponibles**.
+- Filtrer le catalogue par mot-clé, type d’espace et capacité minimale.
+- Consulter la fiche détaillée d’une salle (photo, capacité, bâtiment, équipements inclus et créneaux déjà occupés).
+- **Ne peut pas réserver sans compte** : la réservation redirige automatiquement vers `/login` ou `/register`.
+
+### 2. Utilisateur connecté (`role = user`)
+- Créer son compte sur `/register` (attribué par défaut au rôle utilisateur) et se connecter sur `/login`.
+- **Réserver une salle disponible** avec aperçu visuel en direct de la salle choisie, calcul automatique de la durée et vérification anti-chevauchement des créneaux (durée maximale 4h, date future obligatoire).
+- **Recevoir un e-mail de confirmation** récapitulant la réservation (et un e-mail en cas d’annulation).
+- Consulter **ses propres réservations** sur `/reservations`, afficher leurs détails et annuler ses créneaux confirmés.
+
+### 3. Administrateur (`role = admin`)
+- Accès au **Tableau de bord Administrateur (`/admin`)** permettant de tout piloter :
+  - **Supervision globale :** nombre de salles actives, réservations totales/confirmées/annulées, comptes inscrits et taux de confirmation.
+  - **Gestion de toutes les réservations :** recherche et filtrage, consultation, annulation, réactivation (avec notification par e-mail) ou suppression définitive.
+  - **Gestion complète des salles :** ajout de nouvelles salles (avec aperçu visuel en direct), modification, activation / désactivation.
+  - **Gestion des utilisateurs :** consultation de tous les comptes, promotion d’un utilisateur en administrateur (ou retour en utilisateur), et suppression de compte.
+
+---
+
+## Comptes créés automatiquement par les migrations
+
+Lors de l’exécution de `php database/migrate.php` (automatique au démarrage sur Render), la table `users` et deux comptes initiaux sont créés de manière idempotente :
+
+| Rôle | Adresse e-mail | Mot de passe initial |
+|---|---|---|
+| **Administrateur** | `aitagueye2626@gmail.com` | `Admin123!` |
+| **Utilisateur démo** | `exemple@gmail.com` | `123456` |
+
+---
+
+## Configuration de l’envoi d’e-mails (Confirmation & Annulation)
+
+Le service `App\Service\MailService` envoie automatiquement un e-mail HTML lors de chaque création ou annulation de réservation. Deux méthodes sont prises en charge via les variables d’environnement (dans `.env` en local ou dans **Render → Environment**) :
+
+### Option 1 — API HTTP Resend *(recommandée sur Render Free)*
+Render peut bloquer certains ports SMTP sortants sur le plan gratuit ; l’API HTTPS Resend fonctionne immédiatement :
+```env
+RESEND_API_KEY=re_votre_cle_api
+MAIL_FROM="CampusSpace <onboarding@resend.dev>"
+```
+
+### Option 2 — SMTP classique (ex. Gmail avec mot de passe d’application)
+```env
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+MAIL_USERNAME=votre-email@gmail.com
+MAIL_PASSWORD=votre-mot-de-passe-application-16-caracteres
+MAIL_FROM_ADDRESS=votre-email@gmail.com
+MAIL_FROM_NAME=CampusSpace
+```
+
+> **Mode aperçu intégré :** si aucune variable mail n’est encore renseignée, la réservation fonctionne sans erreur et un **aperçu complet de l’e-mail généré** s’affiche directement sur la page de confirmation de la réservation.
+
+---
 
 ## Prérequis
 

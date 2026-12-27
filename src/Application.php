@@ -68,7 +68,7 @@ final class Application
                     array_values($vars)
                 );
 
-                if (in_array($method, ['store', 'update'], true)) {
+                if (in_array($method, ['store', 'update', 'login', 'register', 'updateReservationStatus', 'updateUserRole'], true)) {
                     $params[] = $_POST;
                 }
 

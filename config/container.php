@@ -20,6 +20,8 @@ use App\Application;
 
 use App\Service\SalleService;
 use App\Service\ReservationQueryService;
+use App\Service\AuthService;
+use App\Service\MailService;
 use App\View\View;
 
 return [
@@ -78,6 +80,12 @@ return [
 
     ReservationQueryService::class =>
         autowire(ReservationQueryService::class),
+
+    AuthService::class =>
+        autowire(AuthService::class),
+
+    MailService::class =>
+        autowire(MailService::class),
 
     View::class =>
         autowire(View::class),

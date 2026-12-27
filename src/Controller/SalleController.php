@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\AuthService;
 use App\Service\ReservationQueryService;
 use App\Service\SalleService;
 use App\Validation\SalleValidator;
@@ -15,14 +16,30 @@ final class SalleController
         private SalleService $salleService,
         private ReservationQueryService $reservationQueryService,
         private SalleValidator $validator,
+        private AuthService $auth,
         private View $view,
     ) {
+    }
+
+    private function requireAdmin(): void
+    {
+        if (!$this->auth->isAuthenticated()) {
+            $_SESSION['alerte'] = 'Connectez-vous en tant qu’administrateur pour gérer les salles.';
+            header('Location: /login');
+            exit;
+        }
+        if (!$this->auth->isAdmin()) {
+            $_SESSION['alerte'] = 'Seul un administrateur peut ajouter ou modifier une salle.';
+            header('Location: /salles');
+            exit;
+        }
     }
 
     public function accueil(): string
     {
         $salles = $this->salleService->lister();
         $reservations = $this->reservationQueryService->lister();
+        $user = $this->auth->user();
 
         $sallesActives = array_values(array_filter(
             $salles,
@@ -40,17 +57,26 @@ final class SalleController
             static fn ($reservation): bool => $reservation->statut === 'confirmée'
         ));
 
-        usort(
-            $reservationsConfirmees,
-            static fn ($a, $b): int => $a->date_debut <=> $b->date_debut
-        );
+        // Un utilisateur non-admin ne voit sur l'accueil que ses propres réservations (un visiteur voit uniquement les salles)
+        $prochaines = [];
+        if ($user !== null) {
+            $prochaines = $this->auth->isAdmin()
+                ? $reservationsConfirmees
+                : array_values(array_filter(
+                    $reservationsConfirmees,
+                    static fn ($r): bool => mb_strtolower((string) $r->email) === mb_strtolower((string) $user['email'])
+                ));
+            usort($prochaines, static fn ($a, $b): int => $a->date_debut <=> $b->date_debut);
+        }
 
         return $this->view->render('layout/base', [
             'title' => 'Accueil',
             'content' => $this->view->render('accueil', [
                 'salles' => $salles,
                 'sallesVedettes' => array_slice($sallesActives ?: $salles, 0, 6),
-                'prochainesReservations' => array_slice($reservationsConfirmees, 0, 4),
+                'prochainesReservations' => array_slice($prochaines, 0, 4),
+                'user' => $user,
+                'isAdmin' => $this->auth->isAdmin(),
                 'stats' => [
                     'totalSalles' => count($salles),
                     'sallesActives' => count($sallesActives),
@@ -71,9 +97,16 @@ final class SalleController
             ? max(0, (int) $_GET['capacite_min'])
             : null;
 
+        $isAdmin = $this->auth->isAdmin();
+
         $sallesFiltrees = array_values(array_filter(
             $toutesLesSalles,
-            static function ($salle) use ($recherche, $typeFiltre, $statutFiltre, $capaciteMin): bool {
+            static function ($salle) use ($recherche, $typeFiltre, $statutFiltre, $capaciteMin, $isAdmin): bool {
+                // Les visiteurs et clients voient par défaut les salles disponibles sauf filtre explicite admin
+                if (!$isAdmin && !$salle->active) {
+                    return false;
+                }
+
                 if ($recherche !== '') {
                     $cible = mb_strtolower($salle->nom . ' ' . $salle->batiment . ' ' . $salle->type);
                     if (!str_contains($cible, mb_strtolower($recherche))) {
@@ -106,6 +139,8 @@ final class SalleController
             'content' => $this->view->render('salle/index', [
                 'salles' => $sallesFiltrees,
                 'totalSalles' => count($toutesLesSalles),
+                'isAdmin' => $isAdmin,
+                'user' => $this->auth->user(),
                 'filtres' => [
                     'q' => $recherche,
                     'type' => $typeFiltre,
@@ -137,12 +172,16 @@ final class SalleController
             'content' => $this->view->render('salle/show', [
                 'salle' => $salle,
                 'reservations' => $reservations,
+                'user' => $this->auth->user(),
+                'isAdmin' => $this->auth->isAdmin(),
             ]),
         ]);
     }
 
     public function create(): string
     {
+        $this->requireAdmin();
+
         return $this->view->render('layout/base', [
             'title' => 'Ajouter une salle',
             'content' => $this->view->render('salle/form', ['salle' => null, 'errors' => [], 'old' => []]),
@@ -151,6 +190,8 @@ final class SalleController
 
     public function store(array $data): string
     {
+        $this->requireAdmin();
+
         $resultat = $this->validator->validate($data);
 
         if (!$resultat->isValid()) {
@@ -173,6 +214,8 @@ final class SalleController
 
     public function edit(int $id): string
     {
+        $this->requireAdmin();
+
         $salle = $this->salleService->trouver($id);
 
         if ($salle === null) {
@@ -192,6 +235,8 @@ final class SalleController
 
     public function update(int $id, array $data): string
     {
+        $this->requireAdmin();
+
         $salle = $this->salleService->trouver($id);
 
         if ($salle === null) {

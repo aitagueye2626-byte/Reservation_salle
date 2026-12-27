@@ -90,8 +90,11 @@ $initialSalle = $sallesMap[$selectedSalleId] ?? null;
             </div>
 
             <div class="form-field">
-                <label for="res-email">Email de contact</label>
-                <input id="res-email" type="email" name="email" value="<?= View::e((string) $valeur('email')) ?>" placeholder="nom@universite.sn" required>
+                <label for="res-email">Email de confirmation</label>
+                <input id="res-email" type="email" name="email" value="<?= View::e((string) $valeur('email')) ?>" placeholder="nom@gmail.com" <?= empty($isAdmin) ? 'readonly' : '' ?> required>
+                <?php if (empty($isAdmin)): ?>
+                    <small class="field-hint">Lié à votre compte connecté pour recevoir la confirmation.</small>
+                <?php endif; ?>
                 <?php foreach ($errors['email'] ?? [] as $erreur): ?>
                     <p class="field-error"><?= View::e($erreur) ?></p>
                 <?php endforeach; ?>
