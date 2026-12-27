@@ -1,6 +1,158 @@
-<h1>Bienvenue</h1>
-<p>Gérez les salles et leurs réservations depuis cette application.</p>
-<div class="page-actions">
-    <a href="/salles" class="btn-lien">Voir les salles</a>
-    <a href="/reservations" class="btn-lien">Voir les réservations</a>
-</div>
+<?php
+/** @var \App\Model\Salle[] $sallesVedettes */
+/** @var \App\Model\Reservation[] $prochainesReservations */
+/** @var array{totalSalles:int,sallesActives:int,capaciteTotale:int,reservationsConfirmees:int} $stats */
+use App\View\SallePresentation;
+use App\View\View;
+
+$sallesVedettes ??= [];
+$prochainesReservations ??= [];
+$stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 'reservationsConfirmees' => 0];
+?>
+
+<section class="hero-banner">
+    <img class="hero-bg" src="/assets/images/hero-campus.jpg" alt="Espaces modernes du campus">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <span class="hero-pill">Plateforme de gestion d’espaces · Temps réel</span>
+        <h1>Trouvez et réservez la salle idéale en quelques secondes.</h1>
+        <p class="hero-subtitle">
+            Amphithéâtres, salles de cours, laboratoires, salles informatiques et espaces de réunion avec contrôle automatique des disponibilités.
+        </p>
+
+        <form class="hero-search" method="get" action="/salles">
+            <input type="text" name="q" placeholder="Rechercher une salle ou un bâtiment (ex: Amphithéâtre, Bâtiment B…)" aria-label="Rechercher une salle">
+            <select name="type" aria-label="Filtrer par type d’espace">
+                <option value="">Tous les espaces</option>
+                <?php foreach (SallePresentation::allTypes() as $code => $meta): ?>
+                    <option value="<?= View::e($code) ?>"><?= View::e($meta['label']) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+        </form>
+
+        <div class="hero-actions">
+            <a href="/reservations/create" class="btn btn-primary">Réserver une salle</a>
+            <a href="/salles" class="btn btn-glass">Explorer le catalogue</a>
+        </div>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Indicateurs clés">
+    <div class="stat-card">
+        <span class="stat-label">Espaces référencés</span>
+        <strong class="stat-value"><?= (int) $stats['totalSalles'] ?></strong>
+        <span class="stat-hint"><?= (int) $stats['sallesActives'] ?> disponibles à la réservation</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Capacité totale</span>
+        <strong class="stat-value"><?= (int) $stats['capaciteTotale'] ?></strong>
+        <span class="stat-hint">places actives sur le campus</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Réservations confirmées</span>
+        <strong class="stat-value"><?= (int) $stats['reservationsConfirmees'] ?></strong>
+        <span class="stat-hint">vérifiées sans chevauchement</span>
+    </div>
+    <div class="stat-card stat-card-accent">
+        <span class="stat-label">Accès rapide</span>
+        <strong class="stat-value">4h max</strong>
+        <span class="stat-hint"><a href="/salles/create">+ Ajouter un nouvel espace →</a></span>
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="section-head">
+        <div>
+            <span class="section-eyebrow">Espaces disponibles</span>
+            <h2>Nos salles et équipements</h2>
+        </div>
+        <a href="/salles" class="link-arrow">Voir toutes les salles →</a>
+    </div>
+
+    <?php if (empty($sallesVedettes)): ?>
+        <div class="empty-state">
+            <h3>Aucune salle enregistrée pour le moment</h3>
+            <p>Commencez par ajouter votre première salle pour ouvrir les réservations.</p>
+            <a href="/salles/create" class="btn btn-primary">+ Ajouter une salle</a>
+        </div>
+    <?php else: ?>
+        <div class="rooms-grid">
+            <?php foreach ($sallesVedettes as $salle): ?>
+                <article class="room-card">
+                    <a href="/salles/<?= (int) $salle->id ?>" class="room-media">
+                        <img src="<?= View::e(SallePresentation::image($salle->type)) ?>" alt="<?= View::e($salle->nom) ?>" loading="lazy">
+                        <span class="room-type-badge"><?= View::e(SallePresentation::label($salle->type)) ?></span>
+                        <span class="status-pill <?= $salle->active ? 'status-active' : 'status-inactive' ?>">
+                            <?= $salle->active ? 'Disponible' : 'Indisponible' ?>
+                        </span>
+                    </a>
+                    <div class="room-body">
+                        <div class="room-meta-row">
+                            <span><?= View::e($salle->batiment) ?></span>
+                            <span>•</span>
+                            <span><?= (int) $salle->capacite ?> places</span>
+                        </div>
+                        <h3 class="room-title">
+                            <a href="/salles/<?= (int) $salle->id ?>"><?= View::e($salle->nom) ?></a>
+                        </h3>
+                        <p class="room-desc"><?= View::e(SallePresentation::description($salle->type)) ?></p>
+                        <div class="room-tags">
+                            <?php foreach (array_slice(SallePresentation::equipements($salle->type), 0, 3) as $eq): ?>
+                                <span class="chip"><?= View::e($eq) ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="room-footer">
+                            <a href="/salles/<?= (int) $salle->id ?>" class="btn btn-outline btn-sm">Détails</a>
+                            <?php if ($salle->active): ?>
+                                <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary btn-sm">Réserver</a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>
+
+<section class="home-section">
+    <div class="section-head">
+        <div>
+            <span class="section-eyebrow">Planning en direct</span>
+            <h2>Dernières réservations confirmées</h2>
+        </div>
+        <a href="/reservations" class="link-arrow">Tout le planning →</a>
+    </div>
+
+    <?php if (empty($prochainesReservations)): ?>
+        <div class="empty-state">
+            <h3>Aucune réservation planifiée</h3>
+            <p>Toutes les salles sont libres. Réservez votre premier créneau dès maintenant.</p>
+            <a href="/reservations/create" class="btn btn-primary">+ Nouvelle réservation</a>
+        </div>
+    <?php else: ?>
+        <div class="booking-list">
+            <?php foreach ($prochainesReservations as $reservation): ?>
+                <article class="booking-row">
+                    <img class="booking-thumb" src="<?= View::e(SallePresentation::image($reservation->salle->type ?? null)) ?>" alt="<?= View::e($reservation->salle->nom ?? 'Salle') ?>" loading="lazy">
+                    <div class="booking-info">
+                        <div class="booking-top">
+                            <a href="/reservations/<?= (int) $reservation->id ?>" class="booking-title">
+                                <?= View::e($reservation->salle->nom ?? 'Salle') ?>
+                            </a>
+                            <span class="status-pill status-active">Confirmée</span>
+                        </div>
+                        <p class="booking-sub">
+                            <strong><?= View::e($reservation->responsable) ?></strong> · <?= View::e($reservation->motif) ?>
+                        </p>
+                    </div>
+                    <div class="booking-time">
+                        <strong><?= $reservation->date_debut->format('d/m/Y') ?></strong>
+                        <span><?= $reservation->date_debut->format('H:i') ?> – <?= $reservation->date_fin->format('H:i') ?> (<?= SallePresentation::formatDuree($reservation->date_debut, $reservation->date_fin) ?>)</span>
+                    </div>
+                    <a href="/reservations/<?= (int) $reservation->id ?>" class="btn btn-outline btn-sm">Voir</a>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</section>

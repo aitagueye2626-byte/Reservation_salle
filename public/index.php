@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 use App\Application;

@@ -28,12 +28,54 @@ final class ReservationController
 
     public function index(?int $salleId = null): string
     {
+        $reservations = $this->reservationQueryService->lister($salleId);
+        $statutFiltre = trim((string) ($_GET['statut'] ?? ''));
+        $recherche = trim((string) ($_GET['q'] ?? ''));
+
+        $total = count($reservations);
+        $confirmees = count(array_filter(
+            $reservations,
+            static fn ($r): bool => $r->statut === 'confirmée'
+        ));
+        $annulees = $total - $confirmees;
+
+        $filtrees = array_values(array_filter(
+            $reservations,
+            static function ($r) use ($statutFiltre, $recherche): bool {
+                if ($statutFiltre !== '' && $r->statut !== $statutFiltre) {
+                    return false;
+                }
+
+                if ($recherche !== '') {
+                    $cible = mb_strtolower(
+                        ($r->responsable ?? '') . ' ' . ($r->email ?? '') . ' ' . ($r->motif ?? '') . ' ' . ($r->salle->nom ?? '')
+                    );
+                    if (!str_contains($cible, mb_strtolower($recherche))) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        ));
+
+        usort($filtrees, static fn ($a, $b): int => $b->date_debut <=> $a->date_debut);
+
         return $this->view->render('layout/base', [
             'title' => 'Réservations',
             'content' => $this->view->render('reservation/index', [
-                'reservations' => $this->reservationQueryService->lister($salleId),
+                'reservations' => $filtrees,
                 'salles' => $this->salleService->lister(),
                 'salleId' => $salleId,
+                'filtres' => [
+                    'statut' => $statutFiltre,
+                    'q' => $recherche,
+                ],
+                'stats' => [
+                    'total' => $total,
+                    'confirmees' => $confirmees,
+                    'annulees' => $annulees,
+                ],
             ]),
         ]);
     }
@@ -43,6 +85,8 @@ final class ReservationController
         $reservation = $this->reservationQueryService->trouver($id);
 
         if ($reservation === null) {
+            http_response_code(404);
+
             return $this->view->render('layout/base', [
                 'title' => 'Introuvable',
                 'content' => $this->view->render('error/404'),
@@ -57,21 +101,28 @@ final class ReservationController
 
     public function create(): string
     {
+        $old = [];
+        if (!empty($_GET['salle_id'])) {
+            $old['salle_id'] = (int) $_GET['salle_id'];
+        }
+
         return $this->view->render('layout/base', [
             'title' => 'Nouvelle réservation',
             'content' => $this->view->render('reservation/form', [
                 'salles' => $this->salleService->lister(),
                 'errors' => [],
-                'old' => [],
+                'old' => $old,
             ]),
         ]);
     }
 
     public function store(array $data): string
     {
+        $old = $data;
+
         foreach (['date_debut', 'date_fin'] as $champ) {
             if (!empty($data[$champ])) {
-                $data[$champ] = str_replace('T', ' ', $data[$champ]);
+                $data[$champ] = str_replace('T', ' ', (string) $data[$champ]);
 
                 if (strlen($data[$champ]) === 16) {
                     $data[$champ] .= ':00';
@@ -87,7 +138,7 @@ final class ReservationController
                 'content' => $this->view->render('reservation/form', [
                     'salles' => $this->salleService->lister(),
                     'errors' => $resultat->errors(),
-                    'old' => $data,
+                    'old' => $old,
                 ]),
             ]);
         }
@@ -95,19 +146,21 @@ final class ReservationController
         $dto = CreerReservationDTOBuilder::fromArray($resultat->data());
 
         try {
-            $this->creerReservationService->executer($dto);
+            $reservation = $this->creerReservationService->executer($dto);
         } catch (SalleIndisponibleException $e) {
             return $this->view->render('layout/base', [
                 'title' => 'Nouvelle réservation',
                 'content' => $this->view->render('reservation/form', [
                     'salles' => $this->salleService->lister(),
                     'errors' => ['general' => [$e->getMessage()]],
-                    'old' => $data,
+                    'old' => $old,
                 ]),
             ]);
         }
 
-        header('Location: /reservations');
+        $_SESSION['succes'] = sprintf('Réservation #%d confirmée avec succès.', $reservation->id);
+
+        header('Location: /reservations/' . $reservation->id);
         exit;
     }
 
@@ -116,11 +169,15 @@ final class ReservationController
         try {
             $this->annulerReservationService->executer($id);
         } catch (ReservationIntrouvableException) {
+            http_response_code(404);
+
             return $this->view->render('layout/base', [
                 'title' => 'Introuvable',
                 'content' => $this->view->render('error/404'),
             ]);
         }
+
+        $_SESSION['succes'] = sprintf('La réservation #%d a été annulée.', $id);
 
         header('Location: /reservations');
         exit;
