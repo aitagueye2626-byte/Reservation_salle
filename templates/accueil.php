@@ -90,7 +90,7 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
             <?php foreach ($sallesVedettes as $salle): ?>
                 <article class="room-card">
                     <a href="/salles/<?= (int) $salle->id ?>" class="room-media">
-                        <img src="<?= View::e(SallePresentation::image($salle->type)) ?>" alt="<?= View::e($salle->nom) ?>" loading="lazy">
+                        <img src="<?= View::e(SallePresentation::imageForSalle($salle)) ?>" alt="<?= View::e($salle->nom) ?>" loading="lazy">
                         <span class="room-type-badge"><?= View::e(SallePresentation::label($salle->type)) ?></span>
                         <span class="status-pill <?= $salle->active ? 'status-active' : 'status-inactive' ?>">
                             <?= $salle->active ? 'Disponible' : 'Indisponible' ?>
@@ -148,7 +148,7 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
             <div class="booking-list">
                 <?php foreach ($prochainesReservations as $reservation): ?>
                     <article class="booking-row">
-                        <img class="booking-thumb" src="<?= View::e(SallePresentation::image($reservation->salle->type ?? null)) ?>" alt="<?= View::e($reservation->salle->nom ?? 'Salle') ?>" loading="lazy">
+                        <img class="booking-thumb" src="<?= View::e(SallePresentation::imageForSalle($reservation->salle)) ?>" alt="<?= View::e($reservation->salle->nom ?? 'Salle') ?>" loading="lazy">
                         <div class="booking-info">
                             <div class="booking-top">
                                 <a href="/reservations/<?= (int) $reservation->id ?>" class="booking-title">

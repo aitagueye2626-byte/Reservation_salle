@@ -107,7 +107,7 @@ use App\View\View;
                                 <td><strong>#<?= (int) $res->id ?></strong></td>
                                 <td>
                                     <div class="table-room">
-                                        <img src="<?= View::e(SallePresentation::image($res->salle->type ?? null)) ?>" alt="">
+                                        <img src="<?= View::e(SallePresentation::imageForSalle($res->salle)) ?>" alt="">
                                         <div>
                                             <strong><?= View::e($res->salle->nom ?? '—') ?></strong>
                                             <small><?= View::e($res->motif) ?></small>
@@ -168,7 +168,7 @@ use App\View\View;
                         <tr>
                             <td>
                                 <div class="table-room">
-                                    <img src="<?= View::e(SallePresentation::image($salle->type)) ?>" alt="">
+                                    <img src="<?= View::e(SallePresentation::imageForSalle($salle)) ?>" alt="">
                                     <strong><?= View::e($salle->nom) ?></strong>
                                 </div>
                             </td>

@@ -99,7 +99,7 @@ $hasFilters = $salleId !== null || $filtres['statut'] !== '' || $filtres['q'] !=
     <div class="booking-list">
         <?php foreach ($reservations as $reservation): ?>
             <article class="booking-row">
-                <img class="booking-thumb" src="<?= View::e(SallePresentation::image($reservation->salle->type ?? null)) ?>" alt="<?= View::e($reservation->salle->nom ?? 'Salle') ?>" loading="lazy">
+                <img class="booking-thumb" src="<?= View::e(SallePresentation::imageForSalle($reservation->salle)) ?>" alt="<?= View::e($reservation->salle->nom ?? 'Salle') ?>" loading="lazy">
                 <div class="booking-info">
                     <div class="booking-top">
                         <a href="/reservations/<?= (int) $reservation->id ?>" class="booking-title">

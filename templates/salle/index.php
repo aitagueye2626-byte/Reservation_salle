@@ -87,7 +87,7 @@ $hasFilters = $filtres['q'] !== '' || $filtres['type'] !== '' || $filtres['statu
         <?php foreach ($salles as $salle): ?>
             <article class="room-card">
                 <a href="/salles/<?= (int) $salle->id ?>" class="room-media">
-                    <img src="<?= View::e(SallePresentation::image($salle->type)) ?>" alt="<?= View::e($salle->nom) ?>" loading="lazy">
+                    <img src="<?= View::e(SallePresentation::imageForSalle($salle)) ?>" alt="<?= View::e($salle->nom) ?>" loading="lazy">
                     <span class="room-type-badge"><?= View::e(SallePresentation::label($salle->type)) ?></span>
                     <span class="status-pill <?= $salle->active ? 'status-active' : 'status-inactive' ?>">
                         <?= $salle->active ? 'Disponible' : 'Désactivée' ?>

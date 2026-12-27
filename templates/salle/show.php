@@ -21,7 +21,7 @@ $isAdmin ??= false;
 
 <section class="detail-hero">
     <div class="detail-media">
-        <img src="<?= View::e(SallePresentation::image($salle->type)) ?>" alt="<?= View::e($salle->nom) ?>">
+        <img src="<?= View::e(SallePresentation::imageForSalle($salle)) ?>" alt="<?= View::e($salle->nom) ?>">
         <span class="room-type-badge"><?= View::e(SallePresentation::label($salle->type)) ?></span>
         <span class="status-pill <?= $salle->active ? 'status-active' : 'status-inactive' ?>">
             <?= $salle->active ? 'Disponible à la réservation' : 'Actuellement désactivée' ?>

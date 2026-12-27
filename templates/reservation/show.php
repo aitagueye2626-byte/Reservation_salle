@@ -38,7 +38,7 @@ $isAdmin ??= false;
 
 <section class="detail-hero">
     <div class="detail-media">
-        <img src="<?= View::e(SallePresentation::image($salle->type ?? null)) ?>" alt="<?= View::e($salle->nom ?? 'Salle réservée') ?>">
+        <img src="<?= View::e(SallePresentation::imageForSalle($salle)) ?>" alt="<?= View::e($salle->nom ?? 'Salle réservée') ?>">
         <?php if ($salle): ?>
             <span class="room-type-badge"><?= View::e(SallePresentation::label($salle->type)) ?></span>
         <?php endif; ?>

@@ -27,7 +27,7 @@ foreach ($salles as $s) {
         'batiment' => $s->batiment,
         'capacite' => (int) $s->capacite,
         'type' => SallePresentation::label($s->type),
-        'image' => SallePresentation::image($s->type),
+        'image' => SallePresentation::imageForSalle($s),
         'description' => SallePresentation::description($s->type),
         'equipements' => SallePresentation::equipements($s->type),
         'active' => (bool) $s->active,

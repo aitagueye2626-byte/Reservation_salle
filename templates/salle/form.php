@@ -97,7 +97,7 @@ $typesMeta = SallePresentation::allTypes();
         <span class="section-eyebrow">Aperçu en direct</span>
         <article class="room-card">
             <div class="room-media">
-                <img id="preview-img" src="<?= View::e(SallePresentation::image($currentType)) ?>" alt="Aperçu de la salle">
+                <img id="preview-img" src="<?= View::e($salle ? SallePresentation::imageForSalle($salle) : SallePresentation::image($currentType)) ?>" alt="Aperçu de la salle">
                 <span id="preview-type" class="room-type-badge"><?= View::e(SallePresentation::label($currentType)) ?></span>
             </div>
             <div class="room-body">
