@@ -14,8 +14,8 @@
     --amber-hover: #b45309;
     --amber-soft: #fffbeb;
     --navy: #1e1b4b;
-    --success: #047857;
-    --success-bg: #ecfdf5;
+    --success: #4338ca;
+    --success-bg: #eef2ff;
     --danger: #b91c1c;
     --danger-bg: #fef2f2;
     --radius-sm: 8px;
@@ -285,7 +285,7 @@ img {
 .alert-success {
     background: var(--success-bg);
     color: var(--success);
-    border-color: #a7f3d0;
+    border-color: #c7d2fe;
 }
 
 .alert-success .alert-icon {
@@ -1382,7 +1382,7 @@ img {
 }
 .email-status-card.email-sent {
     border-left-color: var(--success);
-    background: #f0fdf4;
+    background: var(--primary-soft);
 }
 .email-status-card.email-preview {
     border-left-color: var(--amber);
