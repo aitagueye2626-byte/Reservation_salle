@@ -37,12 +37,12 @@ $redirect ??= '';
 
                 <div class="form-field">
                     <label for="login-email">Adresse e-mail</label>
-                    <input id="login-email" type="email" name="email" value="<?= View::e($old['email'] ?? '') ?>" placeholder="exemple@gmail.com" required>
+                    <input id="login-email" type="email" name="email" value="<?= View::e($old['email'] ?? 'exemple@gmail.com') ?>" placeholder="exemple@gmail.com" required>
                 </div>
 
                 <div class="form-field">
                     <label for="login-password">Mot de passe</label>
-                    <input id="login-password" type="password" name="password" placeholder="••••••••" required>
+                    <input id="login-password" type="password" name="password" value="123456" placeholder="••••••••" required>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block">Se connecter →</button>
