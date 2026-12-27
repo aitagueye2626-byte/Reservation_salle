@@ -8,7 +8,7 @@ Application web fullstack en **PHP 8 orienté objet** (sans framework complet, a
 
 ## Présentation & Fonctionnalités par rôle
 
-L’application repose sur une séparation claire entre **3 niveaux d’accès** et une interface moderne en thème **Indigo Royal & Ambre** avec photos dédiées pour chaque type d’espace (amphithéâtre, salle de cours, salle informatique, laboratoire, salle de réunion).
+L’application repose sur une séparation claire entre **3 niveaux d’accès** et une interface moderne en thème **Bordeaux / Prune & Or** (avec boutons de connexion verts) et des photos dédiées pour chaque type d’espace (amphithéâtre, salle de cours, salle informatique, laboratoire, salle de réunion).
 
 ### 1. Visiteur (non connecté)
 - Consulter la page d’accueil, les statistiques du campus et toutes les **salles disponibles**.

@@ -43,7 +43,7 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
                 </a>
             <?php else: ?>
                 <a href="/register" class="btn btn-amber">Créer un compte pour réserver</a>
-                <a href="/login" class="btn btn-glass">Se connecter</a>
+                <a href="/login" class="btn btn-login">Se connecter</a>
             <?php endif; ?>
         </div>
     </div>
@@ -129,7 +129,7 @@ $stats ??= ['totalSalles' => 0, 'sallesActives' => 0, 'capaciteTotale' => 0, 're
                                 <?php if ($user !== null): ?>
                                     <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary btn-sm">Réserver</a>
                                 <?php else: ?>
-                                    <a href="/login?redirect=<?= urlencode('/reservations/create?salle_id=' . (int) $salle->id) ?>" class="btn btn-primary btn-sm">Se connecter</a>
+                                    <a href="/login?redirect=<?= urlencode('/reservations/create?salle_id=' . (int) $salle->id) ?>" class="btn btn-login btn-sm">Se connecter</a>
                                 <?php endif; ?>
                             <?php endif; ?>
                         </div>

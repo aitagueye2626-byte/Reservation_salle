@@ -66,7 +66,7 @@ $isAdmin ??= false;
                 <?php if ($user !== null): ?>
                     <a href="/reservations/create?salle_id=<?= (int) $salle->id ?>" class="btn btn-primary">Réserver cette salle</a>
                 <?php else: ?>
-                    <a href="/login?redirect=<?= urlencode('/reservations/create?salle_id=' . (int) $salle->id) ?>" class="btn btn-primary">Se connecter pour réserver</a>
+                    <a href="/login?redirect=<?= urlencode('/reservations/create?salle_id=' . (int) $salle->id) ?>" class="btn btn-login">Se connecter pour réserver</a>
                 <?php endif; ?>
             <?php endif; ?>
             <?php if ($isAdmin): ?>

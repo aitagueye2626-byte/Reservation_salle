@@ -66,7 +66,7 @@ $isAdmin = $sessionUser !== null && ($sessionUser['role'] ?? '') === 'admin';
                         <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
                     </form>
                 <?php else: ?>
-                    <a href="/login" class="btn btn-outline btn-sm nav-cta">Connexion</a>
+                    <a href="/login" class="btn btn-login btn-sm nav-cta">Connexion</a>
                     <a href="/register" class="btn btn-primary btn-sm">S’inscrire</a>
                 <?php endif; ?>
             </nav>

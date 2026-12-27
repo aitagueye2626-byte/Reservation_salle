@@ -45,7 +45,7 @@ $redirect ??= '';
                     <input id="login-password" type="password" name="password" value="123456" placeholder="••••••••" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Se connecter →</button>
+                <button type="submit" class="btn btn-login btn-block">Se connecter →</button>
             </form>
 
             <p class="auth-switch">

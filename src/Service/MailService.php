@@ -30,22 +30,22 @@ final class MailService
         $subject = sprintf('Confirmation de votre réservation #%d — %s', (int) $reservation->id, $salleNom);
 
         $html = sprintf(
-            '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">'
-            . '<div style="background:#3730a3;color:#ffffff;padding:24px 28px;">'
+            '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #ece1e6;border-radius:12px;overflow:hidden;">'
+            . '<div style="background:#881337;color:#ffffff;padding:24px 28px;">'
             . '<h2 style="margin:0;font-size:20px;">Réservation confirmée</h2>'
             . '<p style="margin:6px 0 0;opacity:0.9;font-size:14px;">CampusSpace — Gestion des salles</p>'
             . '</div>'
-            . '<div style="padding:24px 28px;color:#1f2937;line-height:1.6;">'
+            . '<div style="padding:24px 28px;color:#2c1020;line-height:1.6;">'
             . '<p>Bonjour <strong>%s</strong>,</p>'
             . '<p>Votre réservation a bien été enregistrée et confirmée. Voici le récapitulatif :</p>'
-            . '<table style="width:100%%;border-collapse:collapse;margin:16px 0;background:#f8fafc;border-radius:8px;">'
-            . '<tr><td style="padding:10px 14px;color:#64748b;">Référence</td><td style="padding:10px 14px;font-weight:700;">#%d</td></tr>'
-            . '<tr><td style="padding:10px 14px;color:#64748b;">Salle</td><td style="padding:10px 14px;font-weight:700;">%s (%s)</td></tr>'
-            . '<tr><td style="padding:10px 14px;color:#64748b;">Début</td><td style="padding:10px 14px;">%s</td></tr>'
-            . '<tr><td style="padding:10px 14px;color:#64748b;">Fin</td><td style="padding:10px 14px;">%s (%s)</td></tr>'
-            . '<tr><td style="padding:10px 14px;color:#64748b;">Motif</td><td style="padding:10px 14px;">%s</td></tr>'
+            . '<table style="width:100%%;border-collapse:collapse;margin:16px 0;background:#fcf8f9;border-radius:8px;">'
+            . '<tr><td style="padding:10px 14px;color:#7c6571;">Référence</td><td style="padding:10px 14px;font-weight:700;">#%d</td></tr>'
+            . '<tr><td style="padding:10px 14px;color:#7c6571;">Salle</td><td style="padding:10px 14px;font-weight:700;">%s (%s)</td></tr>'
+            . '<tr><td style="padding:10px 14px;color:#7c6571;">Début</td><td style="padding:10px 14px;">%s</td></tr>'
+            . '<tr><td style="padding:10px 14px;color:#7c6571;">Fin</td><td style="padding:10px 14px;">%s (%s)</td></tr>'
+            . '<tr><td style="padding:10px 14px;color:#7c6571;">Motif</td><td style="padding:10px 14px;">%s</td></tr>'
             . '</table>'
-            . '<p style="font-size:13px;color:#64748b;">Vous pouvez consulter ou annuler votre réservation à tout moment depuis votre espace connecté.</p>'
+            . '<p style="font-size:13px;color:#7c6571;">Vous pouvez consulter ou annuler votre réservation à tout moment depuis votre espace connecté.</p>'
             . '</div></div>',
             View::e((string) $reservation->responsable),
             (int) $reservation->id,
