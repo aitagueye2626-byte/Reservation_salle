@@ -19,6 +19,7 @@ $isAdmin = $sessionUser !== null && ($sessionUser['role'] ?? '') === 'admin';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="CampusSpace — Plateforme de gestion et réservation de salles universitaires et d’espaces partagés.">
     <title><?= View::e($title ?? 'Réservation de salles') ?> — CampusSpace</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
